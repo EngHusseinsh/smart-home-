@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Smart Home</title>
+<style>
+:root{--bg:#f1f4f3;--card:#fff;--tx:#17211e;--mut:#66726e;--ac:#0f7a63;--acs:#d9f0e9;--bd:#dbe3e0;--wm:#d9480f;--sun:#e8a100;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#101514;--card:#1a2220;--tx:#eaf1ef;--mut:#9aa8a4;--ac:#3fc3a2;--acs:#183a33;--bd:#2c3835;--wm:#ff8a4c;--sun:#ffc43d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Roboto,sans-serif;line-height:1.4}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;gap:8px;flex-wrap:wrap}
+h1{font-size:20px;margin:0}h2{font-size:16px;margin:18px 0 10px}
+button,input,select{font:inherit;color:var(--tx)}
+button{cursor:pointer;border:1px solid var(--bd);background:var(--card);border-radius:10px;padding:8px 12px}
+button.p{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
+input,select{padding:9px 10px;border-radius:10px;border:1px solid var(--bd);background:var(--card);min-width:0}
+nav{display:flex;gap:8px;overflow-x:auto;padding:0 16px 8px}nav button{white-space:nowrap}nav button.sel{background:var(--ac);border-color:var(--ac);color:#fff}
+main{padding:8px 16px 40px;max-width:1100px;margin:0 auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.dev,.box{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px}
+.dev.on{border-color:var(--ac)}
+.hd{display:flex;align-items:center;gap:10px}.ic{font-size:26px}.nm{flex:1;font-weight:600}.nm small{display:block;color:var(--mut);font-weight:400;font-size:13px}
+.sw{position:relative;width:48px;height:28px;flex:none}.sw input{opacity:0;position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1}
+.sw i{position:absolute;inset:0;background:var(--bd);border-radius:20px;transition:.2s}
+.sw i:after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.sw input:checked+i{background:var(--ac)}.sw input:checked+i:after{inset-inline-start:23px}
+.ctl{margin-top:12px;display:grid;gap:10px}
+.stp{display:flex;align-items:center;justify-content:center;gap:16px}.stp b{font-size:26px;min-width:76px;text-align:center}.stp button{width:42px;height:42px;font-size:22px;padding:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{flex:1;padding:6px 8px;font-size:14px}.chips button.sel{background:var(--ac);border-color:var(--ac);color:#fff}
+input[type=range]{width:100%;accent-color:var(--ac)}
+.lbl{font-size:13px;color:var(--mut)}.err{color:var(--wm)}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.stat b{display:block;font-size:26px}
+.bar{height:10px;background:var(--bd);border-radius:6px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--ac)}.bar.hi i{background:var(--wm)}.bar.sun i{background:var(--sun)}
+.warn{background:#fff1e6;color:#8a3a00;border:1px solid #f0b88a;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-weight:600}
+@media (prefers-color-scheme:dark){.warn{background:#3a2412;color:#ffc79a;border-color:#7a4a28}}
+.rc{cursor:pointer;text-align:start;width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>input,.row>select{flex:1;min-width:110px}
+.wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:start;padding:6px;border-bottom:1px solid var(--bd);white-space:nowrap}td input{width:100%;min-width:90px}
+.ev{padding:6px 0;border-bottom:1px solid var(--bd);font-size:14px}
+#msg{position:fixed;bottom:16px;inset-inline:16px;max-width:420px;margin:auto;background:var(--tx);color:var(--bg);padding:10px 14px;border-radius:10px;display:none;z-index:9;text-align:center}
+</style>
+</head>
+<body>
+<header><h1 id="ttl"></h1><span class="row"><span class="lbl" id="who"></span><button id="logout" style="display:none"></button><button id="lg"></button></span></header>
+<nav id="nav"></nav>
+<main>
+<section class="box" id="login" style="display:none;max-width:460px;margin:20px auto"><h2 id="lh" style="margin-top:0"></h2><div class="row"><input id="lu" autocomplete="username"><input id="lp" type="password" autocomplete="current-password"><button class="p" id="lbtn"></button></div><p class="err" id="lmsg"></p></section>
+<div id="app"></div>
+</main>
+<div id="msg"></div>
+<script>
+const T={ar:{ttl:'المنزل الذكي',ov:'نظرة عامة',en:'الطاقة',pv:'الشمسية',au:'الأتمتة',st:'الإعدادات',on:'يعمل',off:'مطفأ',unav:'غير متصل',onN:'أجهزة تعمل',mainA:'الدخول الرئيسي',load:'الاستهلاك الحالي',kw:'كيلوواط',a:'أمبير',of:'من',sc:'مشاهد سريعة',rooms:'الغرف',allOff:'إطفاء الكل',night:'وضع النوم',home:'وصلت البيت',cool:'تبريد',fan:'مروحة',dry:'تجفيف',low:'منخفضة',mid:'متوسطة',high:'عالية',bri:'السطوع',mode:'الوضع',spd:'السرعة',tgt:'الحرارة المطلوبة',tmr:'مؤقت الإطفاء',min:'دقيقة',cancel:'بدون مؤقت',chg:'يشحن',dis:'يفرّغ',idle:'خامل',pvP:'إنتاج الشمس',batt:'البطارية',grid:'الشبكة',imp:'سحب من الشبكة',exp:'تصدير للشبكة',bk:'مدة التشغيل على البطارية',h:'ساعة',sim:'بيانات تجريبية: لم يتم الربط بـ Home Assistant بعد.',noSol:'لم تُضبط حساسات الطاقة الشمسية بعد (من الإعدادات).',wOver:'تحذير: السحب قريب من حد القاطع الرئيسي.',wBatt:'تحذير: شحن البطارية منخفض.',rules:'قواعد الأتمتة',rOver:'حماية الحمل الزائد: إطفاء الأجهزة الأقل أهمية تلقائياً عند تجاوز نسبة من القاطع',rBatt:'الطاقة الشمسية الذكية: إطفاء الأحمال عند انخفاض البطارية وتشغيل السخان عند فائض الشمس',socLow:'حد البطارية المنخفض %',socHigh:'شغّل السخان عند شحن %',surp:'فائض أكثر من (واط)',pct:'نسبة القاطع %',sch:'الجدولة',add:'إضافة',del:'حذف',turnOn:'تشغيل',turnOff:'إيقاف',noSch:'لا توجد جداول.',evs:'سجل الأحداث',noEv:'لا توجد أحداث بعد.',voltage:'الفولتية (فولت)',breaker:'القاطع الرئيسي (أمبير)',battKwh:'سعة البطارية (كيلوواط ساعة)',haS:'ربط Home Assistant',haOff:'غير مربوط (وضع تجريبي). أضف HA_URL و HA_TOKEN في إعدادات Render.',haOk:'متصل',haErr:'خطأ في الاتصال',haPend:'جارٍ الاتصال',sMap:'حساسات الطاقة',sPv:'إنتاج الشمس (واط)',sSoc:'شحن البطارية %',sBatt:'قدرة البطارية (واط)',sGrid:'قدرة الشبكة (واط)',sMain:'حساس الدخول الرئيسي',sSign:'اتجاه قدرة البطارية',sPos:'موجب = شحن',sNeg:'موجب = تفريغ',dMap:'ربط الأجهزة',ent:'كيان HA',pent:'حساس القدرة',watts:'واط',prio:'أولوية الإطفاء (0 = لا يُطفأ)',acc:'حسابات العائلة',create:'إنشاء حساب',user:'اسم المستخدم',pass:'كلمة المرور',role:'الصلاحية',rA:'مشرف',rF:'عائلة',loginH:'تسجيل الدخول',loginBtn:'دخول',logout:'خروج',bad:'اسم المستخدم أو كلمة المرور غير صحيحة.',tooMany:'محاولات كثيرة. حاول بعد 15 دقيقة.',relogin:'سجّل الدخول من جديد.',share:'حسب الغرفة',top:'أعلى استهلاكاً',noMain:'الدخول الرئيسي = مجموع الأجهزة المربوطة، أو حساس الدخول إن حددته في الإعدادات.',r:{k:'المطبخ',h:'الهول',l:'الصالة',m:'غرفة النوم الماستر',b:'حمام الماستر',w:'سخان الماء'}},
+en:{ttl:'Smart Home',ov:'Overview',en:'Energy',pv:'Solar',au:'Automation',st:'Settings',on:'On',off:'Off',unav:'Offline',onN:'Devices on',mainA:'Main incoming',load:'Current consumption',kw:'kW',a:'A',of:'of',sc:'Quick scenes',rooms:'Rooms',allOff:'All off',night:'Night mode',home:'I am home',cool:'Cool',fan:'Fan',dry:'Dry',low:'Low',mid:'Medium',high:'High',bri:'Brightness',mode:'Mode',spd:'Speed',tgt:'Target temperature',tmr:'Auto-off timer',min:'min',cancel:'No timer',chg:'Charging',dis:'Discharging',idle:'Idle',pvP:'Solar production',batt:'Battery',grid:'Grid',imp:'Importing from grid',exp:'Exporting to grid',bk:'Battery backup time',h:'h',sim:'Demo data: Home Assistant is not connected yet.',noSol:'Solar sensors are not set up yet (see Settings).',wOver:'Warning: load is close to the main breaker limit.',wBatt:'Warning: battery charge is low.',rules:'Automation rules',rOver:'Overload protection: automatically switch off the least important devices when the load passes a share of the breaker',rBatt:'Smart solar: shed loads when the battery is low and run the water heater on solar surplus',socLow:'Low battery limit %',socHigh:'Run heater when charge is %',surp:'Surplus above (W)',pct:'Breaker share %',sch:'Schedules',add:'Add',del:'Delete',turnOn:'Turn on',turnOff:'Turn off',noSch:'No schedules.',evs:'Event log',noEv:'No events yet.',voltage:'Voltage (V)',breaker:'Main breaker (A)',battKwh:'Battery capacity (kWh)',haS:'Home Assistant link',haOff:'Not connected (demo mode). Add HA_URL and HA_TOKEN in Render settings.',haOk:'Connected',haErr:'Connection error',haPend:'Connecting',sMap:'Energy sensors',sPv:'Solar production (W)',sSoc:'Battery charge %',sBatt:'Battery power (W)',sGrid:'Grid power (W)',sMain:'Main incoming sensor',sSign:'Battery power sign',sPos:'Positive = charging',sNeg:'Positive = discharging',dMap:'Device mapping',ent:'HA entity',pent:'Power sensor',watts:'Watts',prio:'Shed priority (0 = never)',acc:'Family accounts',create:'Create account',user:'Username',pass:'Password',role:'Role',rA:'Admin',rF:'Family',loginH:'Login',loginBtn:'Login',logout:'Logout',bad:'Wrong username or password.',tooMany:'Too many attempts. Try again in 15 minutes.',relogin:'Please log in again.',share:'By room',top:'Top consumers',noMain:'Main incoming = sum of mapped devices, or your main sensor if set in Settings.',r:{k:'Kitchen',h:'Hall',l:'Living room',m:'Master bedroom',b:'Master bathroom',w:'Water heater'}}};
+const RI={k:'🍳',h:'🚪',l:'🛋️',m:'🛏️',b:'🛁',w:'🚿'},R=Object.keys(RI);
+let L='ar',tab='o',ST=null,drag=false,entList=null,usersC=null,mt=null;
+try{const sl=localStorage.getItem('home_lang');if(sl)L=sl}catch(e){}
+const $=i=>document.getElementById(i),t=k=>T[L][k],nm=d=>d.name[L==='ar'?0:1];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const kw=w=>(w/1000).toFixed(2)+' '+t('kw'),amp=w=>(w/ST.T.V).toFixed(1)+' '+t('a');
+const when=d=>new Date(d).toLocaleString('en-GB',{timeZone:'Asia/Baghdad',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+const bar=(p,c)=>`<div class="bar ${c||''}${p>=90&&!c?' hi':''}"><i style="width:${Math.max(0,Math.min(100,p))}%"></i></div>`;
+function toast(m){const e=$('msg');e.textContent=m;e.style.display='block';clearTimeout(mt);mt=setTimeout(()=>e.style.display='none',4000)}
+async function api(m,u,b){const r=await fetch(u,{method:m,headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined});if(r.status===401&&u!=='/api/login'){showLogin();throw new Error(t('relogin'))}let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.error||('Error '+r.status));return j}
+const chips=(id,k,o,cur)=>`<div class="chips">${o.map(v=>`<button class="${cur===v?'sel':''}" data-id="${id}" data-a="set" data-k="${k}" data-v="${v}">${t(v)}</button>`).join('')}</div>`;
+function card(d){const s=d.state,id=d.id;
+ let h=`<div class="dev${s.on?' on':''}"><div class="hd"><span class="ic">${d.icon}</span><div class="nm">${nm(d)}<small>${d.unavail?t('unav'):s.on?t('on')+' · '+amp(d.power):t('off')}</small></div><label class="sw"><input type="checkbox" data-id="${id}" data-a="tog"${s.on?' checked':''}><i></i></label></div>`;
+ if(s.on){
+  if(d.type==='light')h+=`<div class="ctl"><span class="lbl">${t('bri')}: <b id="v_${id}">${s.bri}</b>%</span><input type="range" min="10" max="100" step="5" value="${s.bri}" data-id="${id}" data-a="bri"></div>`;
+  if(d.type==='ac')h+=`<div class="ctl"><div class="stp"><button data-id="${id}" data-a="t" data-v="-1">−</button><b>${s.temp}°</b><button data-id="${id}" data-a="t" data-v="1">+</button></div><span class="lbl">${t('mode')}</span>${chips(id,'mode',['cool','fan','dry'],s.mode)}<span class="lbl">${t('spd')}</span>${chips(id,'spd',['low','mid','high'],s.spd)}</div>`;
+  if(d.type==='heater')h+=`<div class="ctl"><span class="lbl">${t('tgt')}</span><div class="stp"><button data-id="${id}" data-a="t" data-v="-5">−</button><b>${s.temp}°</b><button data-id="${id}" data-a="t" data-v="5">+</button></div><span class="lbl">${t('tmr')}${s.end?': <b>'+Math.max(1,Math.ceil((s.end-Date.now())/60000))+' '+t('min')+'</b>':''}</span><div class="chips">${[30,60,90,0].map(m=>`<button data-id="${id}" data-a="tm" data-v="${m}">${m?m+' '+t('min'):t('cancel')}</button>`).join('')}</div></div>`}
+ return h+'</div>'}
+function solarBox(){const S=ST.solar;if(!S)return `<p class="lbl">${t('noSol')}</p>`;
+ const l=ST.T.main.w,b=S.batt,st=b==null?'':b>50?t('chg'):b<-50?t('dis'):t('idle');
+ const bk=S.soc!=null&&l>0?(S.soc/100*ST.settings.battKwh*1000/l).toFixed(1)+' '+t('h'):'—';
+ return `${S.sim?`<div class="warn">${t('sim')}</div>`:''}<div class="stat">
+ <div class="box"><span class="lbl">☀️ ${t('pvP')}</span><b>${S.pv==null?'—':kw(S.pv)}</b></div>
+ <div class="box"><span class="lbl">🔋 ${t('batt')}</span><b>${S.soc==null?'—':Math.round(S.soc)+'%'}</b>${S.soc==null?'':bar(S.soc<ST.settings.socLow?100:S.soc,S.soc<ST.settings.socLow?'hi':'sun')}<span class="lbl">${st}${b==null?'':' · '+kw(Math.abs(b))}</span></div>
+ <div class="box"><span class="lbl">🔌 ${t('grid')}</span><b>${S.grid==null?'—':kw(Math.abs(S.grid))}</b><span class="lbl">${S.grid==null?'':S.grid>=0?t('imp'):t('exp')}</span></div>
+ <div class="box"><span class="lbl">🏠 ${t('load')}</span><b>${kw(l)}</b></div>
+ <div class="box"><span class="lbl">⏱ ${t('bk')}</span><b>${bk}</b></div></div>`}
+function sec(){return ST.settings}
+function ruleRow(kon,tk,knum,nk,unit){const a=ST.role==='admin',s=sec();return `<div class="box" style="margin-bottom:10px"><div class="hd"><div class="nm">${t(tk)}</div><label class="sw"><input type="checkbox" data-sk="${kon}"${s[kon]?' checked':''}${a?'':' disabled'}><i></i></label></div><div class="row" style="margin-top:8px">${knum.map(([k,l])=>`<label class="lbl">${t(l)} <input type="number" data-sk="${k}" value="${s[k]}"${a?'':' disabled'} style="width:90px"></label>`).join('')}</div></div>`}
+function view(){const S=ST,T0=S.T,adm=S.role==='admin',pc=T0.main.a/T0.breaker*100;let h='';
+ if(tab==='o'){
+  const al=[];if(pc>=90)al.push(t('wOver'));if(S.solar&&S.solar.soc!=null&&S.solar.soc<S.settings.socLow)al.push(t('wBatt'));
+  h+=al.map(x=>`<div class="warn">⚠ ${x}</div>`).join('');
+  h+=`<div class="stat"><div class="box"><span class="lbl">⚡ ${t('mainA')}</span><b>${T0.main.a.toFixed(1)} ${t('a')}</b>${bar(pc)}<span class="lbl">${t('of')} ${T0.breaker} ${t('a')} · ${T0.V} V</span></div>
+  <div class="box"><span class="lbl">${t('load')}</span><b>${kw(T0.main.w)}</b></div>
+  <div class="box"><span class="lbl">☀️ ${t('pv')}</span><b>${S.solar&&S.solar.soc!=null?'🔋 '+Math.round(S.solar.soc)+'%':'—'}</b><span class="lbl">${S.solar&&S.solar.pv!=null?kw(S.solar.pv):''}</span></div>
+  <div class="box"><span class="lbl">${t('onN')}</span><b>${S.devices.filter(d=>d.state.on).length} / ${S.devices.length}</b></div></div>
+  <h2>${t('sc')}</h2><div class="chips"><button class="p" data-a="sc" data-v="off">⏻ ${t('allOff')}</button><button data-a="sc" data-v="night">🌙 ${t('night')}</button><button data-a="sc" data-v="home">🏠 ${t('home')}</button></div>
+  <h2>${t('rooms')}</h2><div class="grid">${R.map(r=>{const a=S.devices.filter(d=>d.room===r),n=a.filter(d=>d.state.on).length,x=T0.rooms[r];return `<button class="box rc" data-a="tab" data-v="${r}"><span class="ic">${RI[r]}</span> <b>${t('r')[r]}</b><br><span class="lbl">${n} / ${a.length} ${t('on')} · ${x?x.a.toFixed(1):'0.0'} ${t('a')}</span></button>`}).join('')}</div>`}
+ else if(R.includes(tab))h+=`<div class="grid">${S.devices.filter(d=>d.room===tab).map(card).join('')}</div>`;
+ else if(tab==='e'){
+  const tot=Math.max(1,T0.sum);
+  h+=`<div class="box"><span class="lbl">⚡ ${t('mainA')}</span><b style="font-size:30px;display:block">${T0.main.a.toFixed(1)} ${t('a')} · ${kw(T0.main.w)}</b>${bar(pc)}<span class="lbl">${t('of')} ${T0.breaker} ${t('a')} · ${T0.V} V</span></div>
+  <h2>${t('share')}</h2><div class="grid">${R.map(r=>{const x=T0.rooms[r]||{w:0,a:0};return `<div class="box"><b>${RI[r]} ${t('r')[r]}</b><br>${x.a.toFixed(1)} ${t('a')} · ${kw(x.w)}${bar(x.w/tot*100,'sun')}</div>`}).join('')}</div>
+  <h2>${t('top')}</h2><div class="box">${S.devices.filter(d=>d.power>0).sort((a,b)=>b.power-a.power).slice(0,6).map(d=>`<div class="ev">${d.icon} ${nm(d)} — ${amp(d.power)} · ${kw(d.power)}</div>`).join('')||'—'}</div><p class="lbl">${t('noMain')}</p>`}
+ else if(tab==='p')h+=solarBox();
+ else if(tab==='a'){
+  h+=`<h2 style="margin-top:0">${t('rules')}</h2>${ruleRow('shed','rOver',[['shedPct','pct']])}${ruleRow('solar','rBatt',[['socLow','socLow'],['socHigh','socHigh'],['surplusW','surp']])}`;
+  h+=`<h2>${t('sch')}</h2>`;
+  if(adm)h+=`<div class="box"><div class="row"><select id="sd">${S.devices.map(d=>`<option value="${d.id}">${esc(nm(d))}</option>`).join('')}</select><select id="sa"><option value="on">${t('turnOn')}</option><option value="off">${t('turnOff')}</option></select><input type="time" id="st" value="22:00"><button class="p" data-a="sadd">${t('add')}</button></div></div>`;
+  h+=S.schedules.length?`<div class="grid" style="margin-top:10px">${S.schedules.map(c=>{const d=S.devices.find(x=>x.id===c.dev);return `<div class="dev"><div class="hd"><span class="ic">⏰</span><div class="nm">${d?esc(nm(d)):''}<small>${c.act==='on'?t('turnOn'):t('turnOff')} · ${c.time}</small></div>${adm?`<button data-a="sdel" data-v="${c.id}">${t('del')}</button>`:''}</div></div>`}).join('')}</div>`:`<p class="lbl">${t('noSch')}</p>`;
+  h+=`<h2>${t('evs')}</h2><div class="box">${S.events.map(e=>`<div class="ev"><span class="lbl">${when(e.t)}</span> ${esc(e.m[L])}</div>`).join('')||t('noEv')}</div>`}
+ else if(tab==='g'&&adm){const s=S.settings,hs=s.ha,ns=(k,l)=>`<label class="lbl">${t(l)}<br><input type="number" data-sk="${k}" value="${s[k]}"></label>`,hi=(k,l)=>`<label class="lbl">${t(l)}<br><input data-sk="ha.${k}" list="ents" value="${esc(hs[k])}" style="width:100%"></label>`;
+  h+=`<div class="box"><div class="row">${ns('voltage','voltage')}${ns('breaker','breaker')}${ns('battKwh','battKwh')}</div></div>
+  <h2>${t('haS')}</h2><div class="box"><b>${S.ha==='ok'?'🟢 '+t('haOk'):S.ha==='err'?'🔴 '+t('haErr'):S.ha==='pending'?'🟡 '+t('haPend'):'⚪ '+t('haOff')}</b></div>
+  <h2>${t('sMap')}</h2><div class="box"><div class="grid">${hi('pv','sPv')}${hi('soc','sSoc')}${hi('batt','sBatt')}${hi('grid','sGrid')}${hi('main','sMain')}
+  <label class="lbl">${t('sMain')} <br><select data-sk="ha.mainUnit"><option value="W"${hs.mainUnit==='W'?' selected':''}>W</option><option value="A"${hs.mainUnit==='A'?' selected':''}>A</option></select></label>
+  <label class="lbl">${t('sSign')}<br><select data-sk="battSign"><option value="1"${s.battSign>=0?' selected':''}>${t('sPos')}</option><option value="-1"${s.battSign<0?' selected':''}>${t('sNeg')}</option></select></label></div></div>
+  <h2>${t('dMap')}</h2><div class="box wrap"><table><thead><tr><th></th><th>${t('ent')}</th><th>${t('pent')}</th><th>${t('watts')}</th><th>${t('prio')}</th></tr></thead><tbody>${S.devices.map(d=>`<tr><td>${d.icon} ${esc(nm(d))}</td><td><input data-dc="${d.id}" data-f="entity" list="ents" value="${esc(d.entity)}"></td><td><input data-dc="${d.id}" data-f="pentity" list="ents" value="${esc(d.pentity)}"></td><td><input type="number" data-dc="${d.id}" data-f="watts" value="${d.watts}" style="min-width:70px"></td><td><input type="number" data-dc="${d.id}" data-f="prio" value="${d.prio}" style="min-width:60px"></td></tr>`).join('')}</tbody></table></div>
+  <datalist id="ents">${(entList||[]).map(e=>`<option value="${esc(e)}">`).join('')}</datalist>
+  <h2>${t('acc')}</h2><div class="box"><div class="row"><input id="nu" placeholder="${t('user')}"><input id="npw" placeholder="${t('pass')}"><button class="p" data-a="ucr">${t('create')}</button></div><div class="wrap"><table><tbody>${(usersC||[]).map(u=>`<tr><td>${esc(u.username)}</td><td>${u.role==='admin'?t('rA'):t('rF')}</td><td>${u.role==='admin'?'':`<button data-a="udel" data-v="${esc(u.username)}">${t('del')}</button>`}</td></tr>`).join('')}</tbody></table></div></div>`}
+ return h}
+function render(){document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr';document.title=t('ttl');
+ $('ttl').textContent='🏠 '+t('ttl');$('lg').textContent=L==='ar'?'English':'العربية';$('logout').textContent=t('logout');
+ $('lh').textContent=t('loginH');$('lu').placeholder=t('user');$('lp').placeholder=t('pass');$('lbtn').textContent=t('loginBtn');
+ if(!ST){$('nav').innerHTML='';$('app').innerHTML='';return}
+ $('who').textContent=ST.me;
+ const tabs=[['o','📊 '+t('ov')],...R.map(r=>[r,RI[r]+' '+t('r')[r]]),['e','⚡ '+t('en')],['p','☀️ '+t('pv')],['a','🤖 '+t('au')]];if(ST.role==='admin')tabs.push(['g','⚙️ '+t('st')]);
+ $('nav').innerHTML=tabs.map(([k,l])=>`<button class="${tab===k?'sel':''}" data-a="tab" data-v="${k}">${l}</button>`).join('');
+ $('app').innerHTML=view()}
+function showLogin(){ST=null;$('login').style.display='';$('logout').style.display='none';$('who').textContent='';render();$('lu').focus()}
+async function load(){try{ST=await api('GET','/api/state');$('login').style.display='none';$('logout').style.display='';if(tab==='g'){if(!usersC)usersC=await api('GET','/api/users');if(!entList)entList=await api('GET','/api/ha/entities').catch(()=>[])}const ae=document.activeElement;if(drag||(ae&&(ae.tagName==='SELECT'||(ae.tagName==='INPUT'&&!['checkbox','range','button'].includes(ae.type))))&&$('app').contains(ae))return;render()}catch(e){}}
+const dev=async(id,p)=>{ST=await api('POST','/api/devices/'+id,p);render()};
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||!ST)return;const a=b.dataset.a,id=b.dataset.id,d=ST.devices.find(x=>x.id===id);
+ try{
+  if(a==='tab'){tab=b.dataset.v;if(tab==='g'){usersC=null;entList=null}await load();render();scrollTo(0,0);return}
+  if(a==='t')await dev(id,{temp:d.state.temp+Number(b.dataset.v)});
+  else if(a==='set')await dev(id,{[b.dataset.k]:b.dataset.v});
+  else if(a==='tm')await dev(id,{timer:Number(b.dataset.v)});
+  else if(a==='sc'){ST=await api('POST','/api/scene',{name:b.dataset.v});render()}
+  else if(a==='sadd'){ST=await api('POST','/api/schedules',{dev:$('sd').value,act:$('sa').value,time:$('st').value});render()}
+  else if(a==='sdel'){ST=await api('DELETE','/api/schedules/'+b.dataset.v);render()}
+  else if(a==='ucr'){await api('POST','/api/users',{username:$('nu').value,password:$('npw').value});usersC=await api('GET','/api/users');render()}
+  else if(a==='udel'){await api('DELETE','/api/users/'+encodeURIComponent(b.dataset.v));usersC=await api('GET','/api/users');render()}
+ }catch(x){toast(x.message)}});
+document.addEventListener('pointerdown',e=>{if(e.target.type==='range')drag=true});
+document.addEventListener('pointerup',()=>{setTimeout(()=>drag=false,300)});
+document.addEventListener('input',e=>{const i=e.target;if(i.dataset.a==='bri'){const v=$('v_'+i.dataset.id);if(v)v.textContent=i.value}});
+document.addEventListener('change',async e=>{const i=e.target;if(!ST)return;
+ try{
+  if(i.dataset.a==='tog')await dev(i.dataset.id,{on:i.checked});
+  else if(i.dataset.a==='bri')await dev(i.dataset.id,{bri:Number(i.value)});
+  else if(i.dataset.sk){const k=i.dataset.sk,v=i.type==='checkbox'?i.checked:i.value;ST=await api('PUT','/api/settings',k.startsWith('ha.')?{ha:{[k.slice(3)]:v}}:{[k]:(i.type==='number'||k==='battSign')?Number(v):v});render()}
+  else if(i.dataset.dc){ST=await api('PUT','/api/devices-config/'+i.dataset.dc,{[i.dataset.f]:i.value});render()}
+ }catch(x){toast(x.message);load()}});
+$('lg').onclick=()=>{L=L==='ar'?'en':'ar';try{localStorage.setItem('home_lang',L)}catch(e){}render()};
+$('lbtn').onclick=async()=>{$('lmsg').textContent='';try{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:$('lu').value.trim(),password:$('lp').value})});if(!r.ok){$('lmsg').textContent=r.status===429?t('tooMany'):t('bad');return}$('lp').value='';tab='o';await load()}catch(e){$('lmsg').textContent=t('bad')}};
+$('lp').addEventListener('keydown',e=>{if(e.key==='Enter')$('lbtn').click()});
+$('logout').onclick=async()=>{try{await fetch('/api/logout',{method:'POST'})}catch(e){}showLogin()};
+(async()=>{render();try{const r=await fetch('/api/state');if(r.ok){ST=await r.json();$('logout').style.display='';render()}else showLogin()}catch(e){showLogin()}})();
+setInterval(()=>{if(ST&&!document.hidden)load()},4000);
+</script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>المنزل الذكي</title>
+<style>
+:root{--bg:#f1f4f3;--card:#fff;--tx:#17211e;--mut:#66726e;--ac:#0f7a63;--acs:#d9f0e9;--bd:#dbe3e0;--wm:#d9480f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101514;--card:#1a2220;--tx:#eaf1ef;--mut:#9aa8a4;--ac:#3fc3a2;--acs:#183a33;--bd:#2c3835;--wm:#ff8a4c}}
+:root[data-theme="dark"]{--bg:#101514;--card:#1a2220;--tx:#eaf1ef;--mut:#9aa8a4;--ac:#3fc3a2;--acs:#183a33;--bd:#2c3835;--wm:#ff8a4c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Roboto,sans-serif;line-height:1.4}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;gap:8px}
+h1{font-size:20px;margin:0}
+button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:8px 12px}
+button.p{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
+nav{display:flex;gap:8px;overflow-x:auto;padding:0 16px 8px}
+nav button{white-space:nowrap}nav button.sel{background:var(--ac);border-color:var(--ac);color:#fff}
+main{padding:8px 16px 24px;max-width:1100px;margin:0 auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.dev,.box{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px}
+.dev.on{border-color:var(--ac);background:linear-gradient(var(--acs),var(--acs)) ,var(--card);background-blend-mode:normal}
+.hd{display:flex;align-items:center;gap:10px}
+.ic{font-size:26px}.nm{flex:1;font-weight:600}.nm small{display:block;color:var(--mut);font-weight:400;font-size:13px}
+.sw{position:relative;width:48px;height:28px;flex:none}
+.sw input{opacity:0;position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1}
+.sw i{position:absolute;inset:0;background:var(--bd);border-radius:20px;transition:.2s}
+.sw i:after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.sw input:checked+i{background:var(--ac)}
+.sw input:checked+i:after{inset-inline-start:23px}
+.ctl{margin-top:12px;display:grid;gap:10px}
+.stp{display:flex;align-items:center;justify-content:center;gap:16px}
+.stp b{font-size:26px;min-width:76px;text-align:center}
+.stp button{width:42px;height:42px;font-size:22px;padding:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{flex:1;padding:6px 8px;font-size:14px}.chips button.sel{background:var(--ac);border-color:var(--ac);color:#fff}
+input[type=range]{width:100%;accent-color:var(--ac)}
+.lbl{font-size:13px;color:var(--mut)}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:12px}
+.stat .box b{display:block;font-size:26px}
+h2{font-size:16px;margin:18px 0 10px}
+.rc{cursor:pointer;text-align:start}
+.note{color:var(--mut);font-size:13px;margin-top:20px}
+select,input[type=time]{font:inherit;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+</style>
+</head>
+<body>
+<header><h1 id="ttl"></h1><button id="lg"></button></header>
+<nav id="nav"></nav>
+<main id="app"></main>
+<script>
+var T={ar:{ttl:'المنزل الذكي',ov:'نظرة عامة',on:'يعمل',off:'مطفأ',onN:'أجهزة تعمل',load:'الحمل الحالي',scn:'مشاهد سريعة',rooms:'الغرف',allOff:'إطفاء الكل',night:'وضع النوم',home:'وصلت البيت',cool:'تبريد',fan:'مروحة',dry:'تجفيف',low:'منخفضة',mid:'متوسطة',high:'عالية',bri:'السطوع',mode:'الوضع',spd:'السرعة',tgt:'الحرارة المطلوبة',heat:'يسخّن إلى',kw:'كيلوواط',sch:'الجدولة',add:'إضافة',delb:'حذف',tmr:'مؤقت الإطفاء',min:'دقيقة',cancel:'بدون مؤقت',noSch:'لا توجد جداول بعد.',turnOn:'تشغيل',turnOff:'إيقاف',sn:'الجداول تعمل ما دامت الصفحة مفتوحة على جهازك. للتشغيل الدائم تحتاج ربطها بمنصة منزل ذكي.',note:'نسخة تجريبية: الأجهزة هنا محاكاة. للتحكم بأجهزة حقيقية يلزم ربطها بمنصة منزل ذكي مثل Home Assistant أو بمفاتيح ذكية متوافقة.',r:{k:'المطبخ',h:'الهول',l:'الصالة',m:'غرفة النوم الماستر',b:'حمام الماستر',w:'سخان الماء'}},
+en:{ttl:'Smart Home',ov:'Overview',on:'On',off:'Off',onN:'Devices on',load:'Current load',scn:'Quick scenes',rooms:'Rooms',allOff:'All off',night:'Night mode',home:'I am home',cool:'Cool',fan:'Fan',dry:'Dry',low:'Low',mid:'Medium',high:'High',bri:'Brightness',mode:'Mode',spd:'Speed',tgt:'Target temperature',heat:'Heating to',kw:'kW',sch:'Schedules',add:'Add',delb:'Delete',tmr:'Auto-off timer',min:'min',cancel:'No timer',noSch:'No schedules yet.',turnOn:'Turn on',turnOff:'Turn off',sn:'Schedules run while this page is open on your device. For always-on schedules, connect to a smart-home platform.',note:'Demo version: devices here are simulated. To control real devices, connect them to a smart-home platform such as Home Assistant or compatible smart switches.',r:{k:'Kitchen',h:'Hall',l:'Living room',m:'Master bedroom',b:'Master bathroom',w:'Water heater'}}};
+var R=['k','h','l','m','b','w'],RI={k:'🍳',h:'🚪',l:'🛋️',m:'🛏️',b:'🛁',w:'🚿'};
+var D=[
+['k','k_l','light',['إنارة المطبخ','Kitchen lights'],'💡',60],
+['k','k_ac','ac',['مكيف المطبخ','Kitchen AC'],'❄️',1200],
+['k','fridge','app',['الثلاجة','Refrigerator'],'🧊',150],
+['k','oven','app',['الفرن','Oven'],'🔥',2000],
+['k','hood','app',['شفاط المطبخ','Cooker hood'],'🌀',100],
+['k','micro','app',['المايكرويف','Microwave'],'📡',1000],
+['k','dish','app',['غسالة الصحون','Dishwasher'],'🍽️',1800],
+['k','wash','app',['الغسالة','Washing machine'],'🧺',500],
+['k','kettle','app',['الغلاية','Kettle'],'🫖',2200],
+['k','coffee','app',['ماكينة القهوة','Coffee maker'],'☕',900],
+['h','h_l','light',['إنارة الهول','Hall lights'],'💡',50],
+['h','h_ac','ac',['مكيف الهول','Hall AC'],'❄️',1200],
+['l','l_l','light',['إنارة الصالة','Living room lights'],'💡',120],
+['l','l_ac','ac',['مكيف الصالة','Living room AC'],'❄️',2000],
+['m','m_l','light',['إنارة غرفة النوم','Bedroom lights'],'💡',60],
+['m','m_ac','ac',['مكيف غرفة النوم','Bedroom AC'],'❄️',1500],
+['b','b_l','light',['إنارة الحمام','Bathroom lights'],'💡',40],
+['b','b_ac','ac',['مكيف الحمام','Bathroom AC'],'❄️',900],
+['b','b_fan','app',['مروحة شفط الحمام','Extractor fan'],'🌀',30],
+['w','heater','heater',['سخان الماء','Water heater'],'🚿',3000]];
+var L='ar',tab='o',S={},SC=[];
+function def(d){var t=d[2];return t==='light'?{on:false,bri:80}:t==='ac'?{on:false,temp:24,mode:'cool',spd:'mid'}:t==='heater'?{on:false,temp:55,end:0}:{on:d[1]==='fridge'}}
+function load(){D.forEach(function(d){S[d[1]]=def(d)});try{var s=JSON.parse(localStorage.getItem('home_v1')||'null');if(s){if(s.L)L=s.L;if(s.SC)SC=s.SC;if(s.S)D.forEach(function(d){if(s.S[d[1]])Object.assign(S[d[1]],s.S[d[1]])})}}catch(e){}}
+function save(){try{localStorage.setItem('home_v1',JSON.stringify({L:L,S:S,SC:SC}))}catch(e){}}
+var $=function(i){return document.getElementById(i)};
+var t=function(k){return T[L][k]};
+function tot(){var n=0,w=0;D.forEach(function(d){if(S[d[1]].on){n++;w+=d[2]==='light'?d[5]*S[d[1]].bri/100:d[5]}});return{n:n,w:w}}
+function chips(id,key,opts,cur){return '<div class="chips">'+opts.map(function(o){return '<button class="'+(cur===o?'sel':'')+'" data-id="'+id+'" data-a="set" data-k="'+key+'" data-v="'+o+'">'+t(o)+'</button>'}).join('')+'</div>'}
+function card(d){var id=d[1],s=S[id],h='<div class="dev'+(s.on?' on':'')+'"><div class="hd"><span class="ic">'+d[4]+'</span><div class="nm">'+d[3][L==='ar'?0:1]+'<small>'+(s.on?t('on'):t('off'))+'</small></div><label class="sw"><input type="checkbox" data-id="'+id+'" data-a="tog"'+(s.on?' checked':'')+'><i></i></label></div>';
+if(s.on){
+if(d[2]==='light')h+='<div class="ctl"><span class="lbl">'+t('bri')+': <b id="v_'+id+'">'+s.bri+'</b>%</span><input type="range" min="10" max="100" step="5" value="'+s.bri+'" data-id="'+id+'" data-a="bri"></div>';
+if(d[2]==='ac')h+='<div class="ctl"><div class="stp"><button data-id="'+id+'" data-a="t" data-v="-1">−</button><b>'+s.temp+'°</b><button data-id="'+id+'" data-a="t" data-v="1">+</button></div><span class="lbl">'+t('mode')+'</span>'+chips(id,'mode',['cool','fan','dry'],s.mode)+'<span class="lbl">'+t('spd')+'</span>'+chips(id,'spd',['low','mid','high'],s.spd)+'</div>';
+if(d[2]==='heater')h+='<div class="ctl"><span class="lbl">'+t('tgt')+'</span><div class="stp"><button data-id="'+id+'" data-a="t" data-v="-5">−</button><b>'+s.temp+'°</b><button data-id="'+id+'" data-a="t" data-v="5">+</button></div><span class="lbl">'+t('heat')+' '+s.temp+'°C</span><span class="lbl">'+t('tmr')+(s.end?': <b id="cd">'+cd()+'</b>':'')+'</span><div class="chips">'+[30,60,90,0].map(function(m){return '<button data-id="'+id+'" data-a="tm" data-v="'+m+'">'+(m?m+' '+t('min'):t('cancel'))+'</button>'}).join('')+'</div></div>'}
+return h+'</div>'}
+function render(){
+document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr';document.title=t('ttl');
+$('ttl').textContent='🏠 '+t('ttl');$('lg').textContent=L==='ar'?'English':'العربية';
+$('nav').innerHTML=['o'].concat(R,['c']).map(function(r){return '<button class="'+(tab===r?'sel':'')+'" data-a="tab" data-v="'+r+'">'+(r==='o'?'📊 '+t('ov'):r==='c'?'⏰ '+t('sch'):RI[r]+' '+t('r')[r])+'</button>'}).join('');
+var h='';
+if(tab==='o'){var x=tot();
+h+='<div class="stat"><div class="box"><span class="lbl">'+t('onN')+'</span><b>'+x.n+' / '+D.length+'</b></div><div class="box"><span class="lbl">'+t('load')+'</span><b>'+(x.w/1000).toFixed(1)+' '+t('kw')+'</b></div></div>';
+h+='<h2>'+t('scn')+'</h2><div class="chips"><button class="p" data-a="sc" data-v="off">⏻ '+t('allOff')+'</button><button data-a="sc" data-v="night">🌙 '+t('night')+'</button><button data-a="sc" data-v="home">🏠 '+t('home')+'</button></div>';
+h+='<h2>'+t('rooms')+'</h2><div class="grid">'+R.map(function(r){var a=D.filter(function(d){return d[0]===r}),n=a.filter(function(d){return S[d[1]].on}).length;return '<button class="box rc" data-a="tab" data-v="'+r+'"><span class="ic">'+RI[r]+'</span> <b>'+t('r')[r]+'</b><br><span class="lbl">'+n+' / '+a.length+' '+t('on')+'</span></button>'}).join('')+'</div>'}
+else if(tab==='c')h+=sched();else h+='<div class="grid">'+D.filter(function(d){return d[0]===tab}).map(card).join('')+'</div>';
+$('app').innerHTML=h+'<p class="note">'+t('note')+'</p>'}
+function scene(k){D.forEach(function(d){var s=S[d[1]];if(k==='off'&&d[1]!=='fridge')s.on=false;
+if(k==='night'){if(d[1]==='fridge')return;s.on=false;if(d[1]==='h_l'){s.on=true;s.bri=20}if(d[1]==='m_ac'){s.on=true;s.temp=24;s.mode='cool'}}
+if(k==='home'&&(d[1]==='h_l'||d[1]==='l_l')){s.on=true;s.bri=80}if(k==='home'&&d[1]==='l_ac'){s.on=true;s.temp=24;s.mode='cool'}})}
+$('lg').onclick=function(){L=L==='ar'?'en':'ar';save();render()};
+$('nav').onclick=$('app').onclick=function(e){var b=e.target.closest('[data-a]');if(!b)return;var a=b.dataset.a,s=S[b.dataset.id];
+if(a==='tab'){tab=b.dataset.v;render();window.scrollTo(0,0);return}
+if(a==='sc'){scene(b.dataset.v)}
+else if(a==='t'){var d=D.filter(function(x){return x[1]===b.dataset.id})[0],mn=d[2]==='ac'?16:30,mx=d[2]==='ac'?30:75;s.temp=Math.max(mn,Math.min(mx,s.temp+Number(b.dataset.v)))}
+else if(a==='set'){s[b.dataset.k]=b.dataset.v}else if(a==='tm'){s.end=Number(b.dataset.v)>0?Date.now()+Number(b.dataset.v)*60000:0}else if(a==='sadd'){if(!$('st').value)return;SC.push({dev:$('sd').value,act:$('sa').value,time:$('st').value})}else if(a==='sdel'){SC.splice(Number(b.dataset.v),1)}else return;
+save();render()};
+$('app').onchange=function(e){var i=e.target,a=i.dataset.a;if(a==='tog'){S[i.dataset.id].on=i.checked;if(!i.checked)S[i.dataset.id].end=0}else if(a!=='bri')return;save();render()};
+$('app').oninput=function(e){var i=e.target;if(i.dataset.a==='bri'){S[i.dataset.id].bri=Number(i.value);var v=$('v_'+i.dataset.id);if(v)v.textContent=i.value;save()}};
+function cd(){return Math.max(1,Math.ceil((S.heater.end-Date.now())/60000))+' '+t('min')}
+function sched(){var nm=function(d){return d[3][L==='ar'?0:1]},o=D.map(function(d){return '<option value="'+d[1]+'">'+nm(d)+'</option>'}).join('');
+var h='<div class="box"><div class="ctl"><select id="sd">'+o+'</select><select id="sa"><option value="on">'+t('turnOn')+'</option><option value="off">'+t('turnOff')+'</option></select><input type="time" id="st" value="22:00"><button class="p" data-a="sadd">'+t('add')+'</button></div></div><h2>'+t('sch')+'</h2>';
+if(!SC.length)return h+'<p class="lbl">'+t('noSch')+'</p><p class="note">'+t('sn')+'</p>';
+return h+'<div class="grid">'+SC.map(function(c,i){var d=D.filter(function(x){return x[1]===c.dev})[0];return '<div class="dev"><div class="hd"><span class="ic">⏰</span><div class="nm">'+nm(d)+'<small>'+(c.act==='on'?t('turnOn'):t('turnOff'))+' · '+c.time+'</small></div><button data-a="sdel" data-v="'+i+'">'+t('delb')+'</button></div></div>'}).join('')+'</div><p class="note">'+t('sn')+'</p>'}
+var lastMin='';
+setInterval(function(){var n=new Date(),hm=('0'+n.getHours()).slice(-2)+':'+('0'+n.getMinutes()).slice(-2),ch=false;
+if(hm!==lastMin){lastMin=hm;SC.forEach(function(c){if(c.time===hm&&S[c.dev]){S[c.dev].on=c.act==='on';if(c.act==='off')S[c.dev].end=0;ch=true}})}
+var h=S.heater;if(h.on&&h.end&&Date.now()>=h.end){h.on=false;h.end=0;ch=true}
+if(ch){save();render()}else if(h.on&&h.end&&$('cd'))$('cd').textContent=cd()},15000);
+load();render();
+</script>
+</body>
+</html>
